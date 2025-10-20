@@ -4,16 +4,15 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PaneBlock;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.feature.EndSpikeFeature;
 
-import java.util.ArrayList;
 import java.util.Random;
 
 import static protosky.ProtoSkySettings.LOGGER;
@@ -30,16 +29,24 @@ public class PillarHelper {
         int circleDistance_x = Math.abs(circle.getCenterX() - rectXBlocks);
         int circleDistance_y = Math.abs(circle.getCenterZ() - rectYBlocks);
 
-        if (circleDistance_x > (16/2 + circle.getRadius())) { return false; }
-        if (circleDistance_y > (16/2 + circle.getRadius())) { return false; }
+        if (circleDistance_x > (16 / 2 + circle.getRadius())) {
+            return false;
+        }
+        if (circleDistance_y > (16 / 2 + circle.getRadius())) {
+            return false;
+        }
 
-        if (circleDistance_x <= (16/2)) { return true; }
-        if (circleDistance_y <= (16/2)) { return true; }
+        if (circleDistance_x <= (16 / 2)) {
+            return true;
+        }
+        if (circleDistance_y <= (16 / 2)) {
+            return true;
+        }
 
-        int cornerDistance_sq = (circleDistance_x - 16/2)^2 +
-                (circleDistance_y - 16/2)^2;
+        int cornerDistance_sq = (circleDistance_x - 16 / 2) ^ 2 +
+                (circleDistance_y - 16 / 2) ^ 2;
 
-        return (cornerDistance_sq <= (circle.getRadius()^2));
+        return (cornerDistance_sq <= (circle.getRadius() ^ 2));
     }
 
     public static void generate(StructureWorldAccess world, Chunk chunk) {
@@ -49,12 +56,13 @@ public class PillarHelper {
         //spike.isInChunk() Doesn't work because it checks the center of the pillar cutting it off.
         if (chunkX >= -6 && chunkX <= 6 && chunkZ >= -6 && chunkZ <= 6) {
             for (EndSpikeFeature.Spike spike : EndSpikeFeature.getSpikes(world)) {
-                if(spikeChunkIntersects(spike, chunk)) PillarHelper.generateSpike(world, spike, chunk);
+                if (spikeChunkIntersects(spike, chunk)) PillarHelper.generateSpike(world, spike, chunk);
             }
         }
     }
 
     private static int i = 1;
+
     private static synchronized void incI() {
         i++;
         LOGGER.info(String.valueOf(i));
@@ -103,13 +111,13 @@ public class PillarHelper {
         }
 
         //Check if where we want to put the bedrock is in the chunk we're in.
-        if(Math.abs(((chunk.getPos().x * 16) + 8) - spike.getCenterX()) <= 8 && Math.abs(((chunk.getPos().z * 16) + 8) - spike.getCenterZ()) <= 8) {
-            EndCrystalEntity endCrystalEntity = EntityType.END_CRYSTAL.create(world.toServerWorld());
+        if (Math.abs(((chunk.getPos().x * 16) + 8) - spike.getCenterX()) <= 8 && Math.abs(((chunk.getPos().z * 16) + 8) - spike.getCenterZ()) <= 8) {
+            EndCrystalEntity endCrystalEntity = EntityType.END_CRYSTAL.create(world.toServerWorld(), SpawnReason.CHUNK_GENERATION);
 
             //endCrystalEntity.setBeamTarget(config.getPos());
             //endCrystalEntity.setInvulnerable(config.isCrystalInvulnerable());
             endCrystalEntity.refreshPositionAndAngles(
-                    (double)spike.getCenterX() + 0.5, spike.getHeight() + 1, (double)spike.getCenterZ() + 0.5, new Random().nextFloat() * 360.0F, 0.0F
+                    (double) spike.getCenterX() + 0.5, spike.getHeight() + 1, (double) spike.getCenterZ() + 0.5, new Random().nextFloat() * 360.0F, 0.0F
             );
             world.spawnEntity(endCrystalEntity);
             StructureHelper.setBlockInChunk(chunk, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());

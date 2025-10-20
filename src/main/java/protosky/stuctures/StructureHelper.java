@@ -1,8 +1,6 @@
 package protosky.stuctures;
 
 import com.google.common.collect.ImmutableMap;
-import it.unimi.dsi.fastutil.ints.IntArraySet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
@@ -11,7 +9,6 @@ import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.structure.*;
 import net.minecraft.structure.processor.BlockIgnoreStructureProcessor;
 import net.minecraft.structure.processor.BlockRotStructureProcessor;
@@ -34,7 +31,6 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.feature.PlacedFeature;
 import net.minecraft.world.gen.feature.util.PlacedFeatureIndexer;
 import net.minecraft.world.gen.structure.Structure;
 import org.apache.commons.lang3.tuple.MutablePair;
@@ -66,7 +62,7 @@ public class StructureHelper {
     // are loading in one session. It gets called by TAGS_LOADED event in fixWorldLoads.java.
     private static synchronized void fixRaceCondition(WorldAccess world) {
         if (!ran) {
-            Registry<Structure> structureRegistry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+            Registry<Structure> structureRegistry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
 
             //All of these are mostly copied verbatim from their Generator class (net.minecraft.structure.<structure name>Generator)
             // with minor changes to use Accessors and Invokers. Some are also refactored for readability.
@@ -84,12 +80,12 @@ public class StructureHelper {
                             boolean filled = true;
                             boolean[] frameHasEye = new boolean[12];
 
-                            for(int l = 0; l < frameHasEye.length; ++l) {
+                            for (int l = 0; l < frameHasEye.length; ++l) {
                                 //FIX: This random needs to equal vanilla
                                 frameHasEye[l] = random.nextFloat() > 0.9F;
                                 filled &= frameHasEye[l];
                             }
-                            
+
                             setBlockInStructure(structurePiece, chunk, northFrame.with(EndPortalFrameBlock.EYE, frameHasEye[0]), 4, 3, 8);
                             setBlockInStructure(structurePiece, chunk, northFrame.with(EndPortalFrameBlock.EYE, frameHasEye[1]), 5, 3, 8);
                             setBlockInStructure(structurePiece, chunk, northFrame.with(EndPortalFrameBlock.EYE, frameHasEye[2]), 6, 3, 8);
@@ -114,7 +110,7 @@ public class StructureHelper {
                                 setBlockInStructure(structurePiece, chunk, endPortal, 5, 3, 11);
                                 setBlockInStructure(structurePiece, chunk, endPortal, 6, 3, 11);
                             }
-                            
+
                         }
                         return false;
                     })
@@ -123,8 +119,8 @@ public class StructureHelper {
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("swamp_hut")),
                     (structurePiece, worldAccess, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, blockPos2, chunk) -> {
-                        if(structurePiece instanceof ShiftableStructurePiece) {
-                            SwampHutGenerator This = ((SwampHutGenerator)(Object)structurePiece);
+                        if (structurePiece instanceof ShiftableStructurePiece) {
+                            SwampHutGenerator This = ((SwampHutGenerator) (Object) structurePiece);
                             ShiftableStructurePieceInvoker shiftableStructurePieceInvoker = ((ShiftableStructurePieceInvoker) This);
                             shiftableStructurePieceInvoker.invokeAdjustToAverageHeight(worldAccess, chunkBox, 0);
                         }
@@ -134,8 +130,8 @@ public class StructureHelper {
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("jungle_pyramid")),
                     (structurePiece, worldAccess, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, blockPos2, chunk) -> {
-                        if(structurePiece instanceof ShiftableStructurePiece) {
-                            JungleTempleGenerator This = ((JungleTempleGenerator)(Object)structurePiece);
+                        if (structurePiece instanceof ShiftableStructurePiece) {
+                            JungleTempleGenerator This = ((JungleTempleGenerator) (Object) structurePiece);
                             ShiftableStructurePieceInvoker shiftableStructurePieceInvoker = ((ShiftableStructurePieceInvoker) This);
                             shiftableStructurePieceInvoker.invokeAdjustToAverageHeight(worldAccess, chunkBox, 0);
                         }
@@ -145,8 +141,8 @@ public class StructureHelper {
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("desert_pyramid")),
                     (structurePiece, worldAccess, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, blockPos2, chunk) -> {
-                        if(structurePiece instanceof ShiftableStructurePiece) {
-                            DesertTempleGenerator This = ((DesertTempleGenerator)(Object)structurePiece);
+                        if (structurePiece instanceof ShiftableStructurePiece) {
+                            DesertTempleGenerator This = ((DesertTempleGenerator) (Object) structurePiece);
                             ShiftableStructurePieceInvoker shiftableStructurePieceInvoker = ((ShiftableStructurePieceInvoker) This);
                             shiftableStructurePieceInvoker.invokeAdjustToMinHeight(worldAccess, -random.nextInt(3));
                         }
@@ -161,14 +157,14 @@ public class StructureHelper {
                         StructurePieceInvoker pieceInvoker = (StructurePieceInvoker) structurePiece;
 
 
-                        final Identifier TOP_TEMPLATE = new Identifier("igloo/top");
-                        final Identifier MIDDLE_TEMPLATE = new Identifier("igloo/middle");
-                        final Identifier BOTTOM_TEMPLATE = new Identifier("igloo/bottom");
+                        final Identifier TOP_TEMPLATE = Identifier.ofVanilla("igloo/top");
+                        final Identifier MIDDLE_TEMPLATE = Identifier.ofVanilla("igloo/middle");
+                        final Identifier BOTTOM_TEMPLATE = Identifier.ofVanilla("igloo/bottom");
                         final Map<Identifier, BlockPos> OFFSETS_FROM_TOP = ImmutableMap.of(
                                 TOP_TEMPLATE, BlockPos.ORIGIN, MIDDLE_TEMPLATE, new BlockPos(2, -3, 4), BOTTOM_TEMPLATE, new BlockPos(0, -3, -2)
                         );
 
-                        Identifier identifier = new Identifier(simplePieceInvoker.getTemplateIdString());
+                        Identifier identifier = Identifier.of(simplePieceInvoker.getTemplateIdString());
                         StructurePlacementData structurePlacementData = iglooGeneratorPieceInvoker.invokeCreatePlacementData(simplePieceInvoker.getPlacementData().getRotation(), identifier);
 
                         BlockPos blockPos = OFFSETS_FROM_TOP.get(identifier);
@@ -197,7 +193,7 @@ public class StructureHelper {
                     //This is looks different than the original, but all that happened to it is it was restructured and named.
                     (structurePiece, worldAccess, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, pivot, chunk) -> {
                         SimpleStructurePieceInvoker simplePieceInvoker = ((SimpleStructurePieceInvoker) structurePiece);
-                        ShipwreckGeneratorPieceInvoker shipwreckGeneratorPieceInvoker  = ((ShipwreckGeneratorPieceInvoker) structurePiece);
+                        ShipwreckGeneratorPieceInvoker shipwreckGeneratorPieceInvoker = ((ShipwreckGeneratorPieceInvoker) structurePiece);
                         StructurePieceInvoker pieceInvoker = (StructurePieceInvoker) structurePiece;
 
                         Heightmap.Type heightmap = shipwreckGeneratorPieceInvoker.getGrounded() ? Heightmap.Type.WORLD_SURFACE_WG : Heightmap.Type.OCEAN_FLOOR_WG;
@@ -207,9 +203,9 @@ public class StructureHelper {
                         int YtoMoveTo = 0;
 
                         //Beached Shipwrecks
-                        if(shipwreckGeneratorPieceInvoker.getGrounded()) {
+                        if (shipwreckGeneratorPieceInvoker.getGrounded()) {
                             //This moves it down to the minimum height of the world heightmap.
-                            int minimumHeight = worldAccess.getTopY();
+                            int minimumHeight = worldAccess.getTopYInclusive();
                             //Run through the 2D locations of the structure and get the average of their heightmaps
                             BlockPos otherBottomCorner = simplePieceInvoker.getPos().add(size.getX() - 1, 0, size.getZ() - 1);
                             //Run through the 2D locations of the structure and get the average of their heightmaps
@@ -219,7 +215,7 @@ public class StructureHelper {
                             //FIX: This random needs to equal vanilla
                             YtoMoveTo = minimumHeight - size.getY() / 2 - random.nextInt(3);
 
-                        //Normal shipwrecks
+                            //Normal shipwrecks
                         } else {
                             //Basically this just averages all the heights of ocean floor heightmap and puts it there.
                             int accumulatedHeight = 0;
@@ -242,7 +238,7 @@ public class StructureHelper {
             );
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("shipwreck_beached")),
-                    structures.get(structures.size() - 1).getRight())
+                    structures.getLast().getRight())
             );
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("ocean_ruin_cold")),
@@ -261,10 +257,10 @@ public class StructureHelper {
                         simplePieceInvoker.setPos(new BlockPos(simplePieceInvoker.getPos().getX(), i, simplePieceInvoker.getPos().getZ()));
 
                         BlockPos otherCorner = StructureTemplate.transformAround(
-                                        new BlockPos(simplePieceInvoker.getTemplate().getSize().getX() - 1, 0, simplePieceInvoker.getTemplate().getSize().getZ() - 1),
-                                        BlockMirror.NONE,
-                                        simplePieceInvoker.getPlacementData().getRotation(),
-                                        BlockPos.ORIGIN
+                                new BlockPos(simplePieceInvoker.getTemplate().getSize().getX() - 1, 0, simplePieceInvoker.getTemplate().getSize().getZ() - 1),
+                                BlockMirror.NONE,
+                                simplePieceInvoker.getPlacementData().getRotation(),
+                                BlockPos.ORIGIN
                         ).add(simplePieceInvoker.getPos());
 
                         BlockPos structurePos = simplePieceInvoker.getPos();
@@ -276,7 +272,7 @@ public class StructureHelper {
                         int lowestSpot = 512;
                         int bottomOfWorld = 0;
 
-                        for(BlockPos blockPos : BlockPos.iterate(structurePos, otherCorner)) {
+                        for (BlockPos blockPos : BlockPos.iterate(structurePos, otherCorner)) {
                             int y = worldAccess.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, blockPos.getX(), blockPos.getZ());
                             lowestSpot = Math.min(lowestSpot, y);
 
@@ -300,7 +296,7 @@ public class StructureHelper {
             );
             structures.add(new MutablePair<>(
                     structureRegistry.get(Identifier.tryParse("ocean_ruin_warm")),
-                    structures.get(structures.size() - 1).getRight())
+                    structures.getLast().getRight())
             );
 
             //These are ran before all the blocks are deleted for the structures that need that.
@@ -315,7 +311,7 @@ public class StructureHelper {
                         int i = worldAccess.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, pieceInvoker.getBoundingBox().getMinX(), pieceInvoker.getBoundingBox().getMinZ());
                         BlockPos.Mutable mutable = new BlockPos.Mutable(pieceInvoker.getBoundingBox().getMinX(), i, pieceInvoker.getBoundingBox().getMinZ());
 
-                        while(mutable.getY() > worldAccess.getBottomY()) {
+                        while (mutable.getY() > worldAccess.getBottomY()) {
                             BlockState blockState2 = worldAccess.getBlockState(mutable.down());
                             if (blockState2 == Blocks.SANDSTONE.getDefaultState()
                                     || blockState2 == Blocks.STONE.getDefaultState()
@@ -338,7 +334,7 @@ public class StructureHelper {
                         return true;
                     })
             );
-            
+
             ran = true;
         }
     }
@@ -354,6 +350,7 @@ public class StructureHelper {
     private static BlockBox cloneBlockBox(BlockBox blockBox) {
         return new BlockBox(blockBox.getMinX(), blockBox.getMinY(), blockBox.getMinZ(), blockBox.getMaxX(), blockBox.getMaxY(), blockBox.getMaxZ());
     }
+
     private static Vec3i calculateBlockBoxDelta(BlockBox old, BlockBox New) {
         return new Vec3i(old.getMinX() - New.getMinX(), old.getMinY() - New.getMinY(), old.getMinZ() - New.getMinZ());
     }
@@ -373,20 +370,20 @@ public class StructureHelper {
                                              ManyArgumentFunction<Boolean, StructurePiece, StructureWorldAccess, StructureAccessor, ChunkGenerator, Random, BlockBox, ChunkPos, BlockPos, Chunk> handler, Chunk chunk) {
         List<StructurePiece> structurePieces = structureStart.getChildren();
         if (!structurePieces.isEmpty()) {
-            BlockBox firstPieceBoundBox = structurePieces.get(0).getBoundingBox();
+            BlockBox firstPieceBoundBox = structurePieces.getFirst().getBoundingBox();
             BlockPos centerBlock = firstPieceBoundBox.getCenter();
             BlockPos bottomCenterBlockBox = new BlockPos(centerBlock.getX(), firstPieceBoundBox.getMinY(), centerBlock.getZ());
 
             //This is the check.
-            if(enableMovementDetection) {
+            if (enableMovementDetection) {
                 ArrayList<net.minecraft.util.Pair<BlockBox, BlockBox>> partBoxes = new ArrayList<>();
                 BlockBox partBoundingBoxOld;
 
-                for(StructurePiece structurePiece : structurePieces) {
+                for (StructurePiece structurePiece : structurePieces) {
                     if (structurePiece.getBoundingBox().intersects(chunkBox)) {
                         partBoundingBoxOld = cloneBlockBox(structurePiece.getBoundingBox());
 
-                        if(handler.apply(structurePiece, world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox, chunk)) {
+                        if (handler.apply(structurePiece, world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox, chunk)) {
                             structurePiece.generate(world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox);
                         }
 
@@ -394,25 +391,25 @@ public class StructureHelper {
                     }
                 }
 
-                if(partBoxes.size() > 0 && partBoxes.get(0) != null) {
+                if (!partBoxes.isEmpty() && partBoxes.getFirst() != null) {
                     //Print out the movement
                     StringBuilder stringBuilder = new StringBuilder();
-                    Registry<Structure> structureRegistry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+                    Registry<Structure> structureRegistry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
 
                     stringBuilder.append(structureRegistry.getId(structureStart.getStructure()).toString());
                     stringBuilder.append(" at ");
-                    stringBuilder.append(partBoxes.get(0).getLeft().getMinX() + ", " + partBoxes.get(0).getLeft().getMinZ());
+                    stringBuilder.append(partBoxes.getFirst().getLeft().getMinX()).append(", ").append(partBoxes.getFirst().getLeft().getMinZ());
 
-                    if(partBoxes.size() == 1) {
-                        net.minecraft.util.Pair<BlockBox, BlockBox> boxes = partBoxes.get(0);
-                        if(!(boxes.getLeft() == null || boxes.getRight() == null)) {
-                            stringBuilder.append(blockBoxMoved(partBoxes.get(0).getLeft(), partBoxes.get(0).getRight()) ? " moved by " + calculateBlockBoxDelta(boxes.getLeft(), boxes.getRight()) + " from " + boxes.getLeft().getCenter() + " to " + boxes.getRight().getCenter() : " didn't move");
+                    if (partBoxes.size() == 1) {
+                        net.minecraft.util.Pair<BlockBox, BlockBox> boxes = partBoxes.getFirst();
+                        if (!(boxes.getLeft() == null || boxes.getRight() == null)) {
+                            stringBuilder.append(blockBoxMoved(partBoxes.getFirst().getLeft(), partBoxes.getFirst().getRight()) ? " moved by " + calculateBlockBoxDelta(boxes.getLeft(), boxes.getRight()) + " from " + boxes.getLeft().getCenter() + " to " + boxes.getRight().getCenter() : " didn't move");
                         }
                     } else {
                         int iii = 0;
 
                         stringBuilder.append("\n");
-                        for(net.minecraft.util.Pair<BlockBox, BlockBox> boxes : partBoxes) {
+                        for (net.minecraft.util.Pair<BlockBox, BlockBox> boxes : partBoxes) {
                             iii++;
                             stringBuilder
                                     .append("  Part ").append(iii)
@@ -421,15 +418,15 @@ public class StructureHelper {
                                             " didn't move"
                                     ).append("\n");
                         }
-                        stringBuilder.deleteCharAt(stringBuilder.length()-1);
+                        stringBuilder.deleteCharAt(stringBuilder.length() - 1);
                     }
                     LOGGER.info(stringBuilder.toString());
                 }
 
             } else {
-                for(StructurePiece structurePiece : structurePieces) {
+                for (StructurePiece structurePiece : structurePieces) {
                     if (structurePiece.getBoundingBox().intersects(chunkBox)) {
-                        if(handler.apply(structurePiece, world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox, chunk)) {
+                        if (handler.apply(structurePiece, world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox, chunk)) {
                             structurePiece.generate(world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, bottomCenterBlockBox);
                         }
                     }
@@ -457,7 +454,7 @@ public class StructureHelper {
             BlockPos minChunkPos = chunkSectionPos.getMinPos();
 
             //Get the structure registry
-            Registry<Structure> registry = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+            Registry<Structure> registry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
             Map<Integer, List<Structure>> map = registry.stream()
                     .collect(Collectors.groupingBy(structureType -> structureType.getFeatureGenerationStep().ordinal()));
 
@@ -472,46 +469,46 @@ public class StructureHelper {
 
 
             //Stuff to do with features
-            Set<RegistryEntry<Biome>> set = new ObjectArraySet();
+            Set<RegistryEntry<Biome>> set = new ObjectArraySet<>();
             ChunkPos.stream(chunkSectionPos.toChunkPos(), 1).forEach(chunkPosx -> {
                 Chunk chunkx = world.getChunk(chunkPosx.x, chunkPosx.z);
 
-                for(ChunkSection chunkSection : chunkx.getSectionArray()) {
+                for (ChunkSection chunkSection : chunkx.getSectionArray()) {
                     chunkSection.getBiomeContainer().forEachValue(set::add);
                 }
 
             });
             set.retainAll(This.getBiomeSource().getBiomes());
 
-            if(!ran) {
+            if (!ran) {
                 fixRaceCondition(world);
             }
 
             try {
                 int j = Math.max(GenerationStep.Feature.values().length, i);
 
-                for(int k = 0; k < j; ++k) {
+                for (int k = 0; k < j; ++k) {
                     int m = 0;
                     if (structureAccessor.shouldGenerateStructures()) {
-                        for(Structure structure : map.getOrDefault(k, Collections.emptyList())) {
+                        for (Structure structure : map.getOrDefault(k, Collections.emptyList())) {
                             //The chunkrandom is correct to here
                             chunkRandom.setDecoratorSeed(l, m, k);
-                            Supplier<String> structureIDSupplier = () -> (String)registry.getKey(structure).map(Object::toString).orElseGet(structure::toString);
+                            Supplier<String> structureIDSupplier = () -> (String) registry.getKey(structure).map(Object::toString).orElseGet(structure::toString);
 
                             try {
                                 world.setCurrentlyGeneratingStructureName(structureIDSupplier);
                                 structureAccessor.getStructureStarts(chunkSectionPos, structure)
                                         //Wrong here
                                         .forEach(start -> {
-                                            if(beforeDelete) {
-                                                for(Pair<Structure, ManyArgumentFunction<Boolean, StructurePiece, StructureWorldAccess, StructureAccessor, ChunkGenerator, Random, BlockBox, ChunkPos, BlockPos, Chunk>> structureFunctionPair : beforeDeleteStructures) {
+                                            if (beforeDelete) {
+                                                for (Pair<Structure, ManyArgumentFunction<Boolean, StructurePiece, StructureWorldAccess, StructureAccessor, ChunkGenerator, Random, BlockBox, ChunkPos, BlockPos, Chunk>> structureFunctionPair : beforeDeleteStructures) {
                                                     if (structure == structureFunctionPair.getLeft()) {
                                                         handleStructureStart(start, world, structureAccessor, generator, chunkRandom, This.getBlockBoxForChunkInvoker(chunk), chunkPos, structureFunctionPair.getRight(), chunk);
                                                         break;
                                                     }
                                                 }
                                             } else {
-                                                for(Pair<Structure, ManyArgumentFunction<Boolean, StructurePiece, StructureWorldAccess, StructureAccessor, ChunkGenerator, Random, BlockBox, ChunkPos, BlockPos, Chunk>> structureFunctionPair : structures) {
+                                                for (Pair<Structure, ManyArgumentFunction<Boolean, StructurePiece, StructureWorldAccess, StructureAccessor, ChunkGenerator, Random, BlockBox, ChunkPos, BlockPos, Chunk>> structureFunctionPair : structures) {
                                                     if (structure == structureFunctionPair.getLeft()) {
                                                         handleStructureStart(start, world, structureAccessor, generator, chunkRandom, This.getBlockBoxForChunkInvoker(chunk), chunkPos, structureFunctionPair.getRight(), chunk);
                                                         break;
@@ -601,7 +598,7 @@ public class StructureHelper {
 
     public static void setBlockInChunk(Chunk chunk, BlockPos pos, BlockState state) {
         if (chunk.getPos().equals(new ChunkPos(pos))) {
-            chunk.setBlockState(pos, state, false);
+            chunk.setBlockState(pos, state, 0);
         }
     }
 }
